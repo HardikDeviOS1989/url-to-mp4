@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Media Grab — Video & Audio Link Fetcher</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .card {
+      background: #1e293b;
+      padding: 32px 28px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.45);
+      border: 1px solid #334155;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      color: #38bdf8;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #94a3b8;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    input[type="url"],
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="url"]:focus,
+    input[type="text"]:focus,
+    select:focus {
+      border-color: #38bdf8;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .row .input-group {
+      flex: 1;
+    }
+
+    button {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: #38bdf8;
+      color: #0f172a;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 6px;
+    }
+
+    button:hover {
+      background: #0ea5e9;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    button:disabled {
+      background: #475569;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .settings-toggle {
+      background: transparent;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 8px;
+      margin-top: 16px;
+    }
+
+    .settings-toggle:hover {
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+
+    .settings-panel {
+      display: none;
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid #334155;
+    }
+
+    .settings-panel.open {
+      display: block;
+    }
+
+    .status {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      text-align: center;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .status.info {
+      display: block;
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .status.error {
+      display: block;
+      background: rgba(248, 113, 113, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.3);
+    }
+
+    .status.success {
+      display: block;
+      background: rgba(74, 222, 128, 0.15);
+      color: #86efac;
+      border: 1px solid rgba(74, 222, 128, 0.3);
+    }
+
+    .download-link {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 9px 18px;
+      background: #22c55e;
+      color: #0f172a;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .download-link:hover {
+      background: #16a34a;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: #64748b;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h1>Media Grab</h1>
+      <p class="subtitle">Direct MP4, YouTube, Instagram & Facebook URL fetcher</p>
+    </div>
+
+    <div class="input-group">
+      <label for="videoUrl">Video or Reel URL</label>
+      <input
+        type="url"
+        id="videoUrl"
+        placeholder="Paste link here (https://...)"
+        autocomplete="off"
+        required
+      />
+    </div>
+
+    <div class="row">
+      <div class="input-group">
+        <label for="format">Format</label>
+        <select id="format">
+          <option value="video">Video (MP4)</option>
+          <option value="audio">Audio Only (MP3)</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label for="quality">Quality</label>
+        <select id="quality">
+          <option value="720">720p (Recommended)</option>
+          <option value="1080">1080p HD</option>
+          <option value="480">480p Fast</option>
+        </select>
+      </div>
+    </div>
+
+    <button id="downloadBtn" onclick="startDownload()">Get Download Link</button>
+
+    <div id="statusBox" class="status"></div>
+
+    <button type="button" class="settings-toggle" onclick="toggleSettings()">
+      API Endpoint Settings
+    </button>
+
+    <div id="settingsPanel" class="settings-panel">
+      <div class="input-group" style="margin-bottom: 0;">
+        <label for="apiEndpoint">API Endpoint URL</label>
+        <input
+          type="text"
+          id="apiEndpoint"
+          value="https://api.cobalt.tools/"
+          placeholder="https://your-api-endpoint.com/"
+        />
+        <p class="hint">
+          Default uses Cobalt API format. Replace with your own local backend (e.g.
+          <code>http://localhost:5000/download</code>) if public APIs block requests.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleSettings() {
+      const panel = document.getElementById("settingsPanel");
+      panel.classList.toggle("open");
+    }
+
+    function showStatus(html, type) {
+      const box = document.getElementById("statusBox");
+      box.className = "status " + type;
+      box.innerHTML = html;
+    }
+
+    function isDirectMediaUrl(url) {
+      return /\.(mp4|webm|mov|m4v|mp3|wav|m4a)(\?.*)?$/i.test(url);
+    }
+
+    async function startDownload() {
+      const urlInput = document.getElementById("videoUrl").value.trim();
+      const format = document.getElementById("format").value;
+      const quality = document.getElementById("quality").value;
+      const apiEndpoint = document.getElementById("apiEndpoint").value.trim();
+      const btn = document.getElementById("downloadBtn");
+
+      if (!urlInput) {
+        showStatus("Please paste a valid video URL.", "error");
+        return;
+      }
+
+      // Case 1: Direct media file URL (works without any API)
+      if (isDirectMediaUrl(urlInput)) {
+        showStatus(
+          `Direct media link detected!<br>
+           <a class="download-link" href="${urlInput}" download target="_blank" rel="noopener">
+             Download File
+           </a>`,
+          "success"
+        );
+        return;
+      }
+
+      // Case 2: Platform URL via configured API endpoint
+      if (!apiEndpoint) {
+        showStatus("Please set an API Endpoint URL in settings.", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Processing...";
+      showStatus("Fetching download link from API...", "info");
+
+      try {
+        const response = await fetch(apiEndpoint, {
+          method: "POST",
+          headers: {
+            "Accept": "application/json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            url: urlInput,
+            downloadMode: format === "audio" ? "audio" : "auto",
+            videoQuality: quality
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || data.status === "error") {
+          throw new Error(data.text || "API blocked or link not supported.");
+        }
+
+        if (data.url) {
+          showStatus(
+            `Ready to save!<br>
+             <a class="download-link" href="${data.url}" target="_blank" rel="noopener">
+               Click Here to Save
+             </a>`,
+            "success"
+          );
+        } else {
+          throw new Error("Could not extract a direct download URL.");
+        }
+      } catch (err) {
+        showStatus(
+          `Error: ${err.message}<br>
+           <small>Public APIs typically block browser requests due to CORS or rate limits. Open <b>API Endpoint Settings</b> below to use your own backend URL.</small>`,
+          "error"
+        );
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Get Download Link";
+      }
+    }
+  </script>
+</body>
+</html>
